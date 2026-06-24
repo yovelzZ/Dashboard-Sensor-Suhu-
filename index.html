@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pendeteksi Suhu Real-Time</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="thermometer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M12 2a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"></path>
+                        <circle cx="12" cy="20" r="2.5" fill="currentColor"></circle>
+                    </svg>
+                    <h1>Sensor Suhu Real-Time</h1>
+                </div>
+                <div class="status-indicator">
+                    <span class="status-dot online"></span>
+                    <span class="status-text">Live</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <!-- Current Temperature Card -->
+                <div class="stat-card current-temp">
+                    <div class="card-header">
+                        <h2>Suhu Saat Ini</h2>
+                        <span class="timestamp" id="currentTime"></span>
+                    </div>
+                    <div class="temperature-display">
+                        <div class="temp-value" id="currentTemp">--</div>
+                        <div class="temp-unit">°C</div>
+                    </div>
+                    <div class="temp-indicator" id="tempIndicator">
+                        <div class="indicator-bar">
+                            <div class="indicator-fill" id="indicatorFill"></div>
+                        </div>
+                        <div class="indicator-labels">
+                            <span>Dingin</span>
+                            <span>Normal</span>
+                            <span>Panas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Max Temperature Card -->
+                <div class="stat-card max-temp">
+                    <div class="card-header">
+                        <h2>Suhu Maksimum</h2>
+                        <span class="subtitle">Hari ini</span>
+                    </div>
+                    <div class="value-display">
+                        <span class="big-value" id="maxTemp">--</span>
+                        <span class="unit">°C</span>
+                    </div>
+                    <div class="chart-mini" id="maxChart"></div>
+                </div>
+
+                <!-- Min Temperature Card -->
+                <div class="stat-card min-temp">
+                    <div class="card-header">
+                        <h2>Suhu Minimum</h2>
+                        <span class="subtitle">Hari ini</span>
+                    </div>
+                    <div class="value-display">
+                        <span class="big-value" id="minTemp">--</span>
+                        <span class="unit">°C</span>
+                    </div>
+                    <div class="chart-mini" id="minChart"></div>
+                </div>
+
+                <!-- Average Temperature Card -->
+                <div class="stat-card avg-temp">
+                    <div class="card-header">
+                        <h2>Rata-rata Suhu</h2>
+                        <span class="subtitle">Hari ini</span>
+                    </div>
+                    <div class="value-display">
+                        <span class="big-value" id="avgTemp">--</span>
+                        <span class="unit">°C</span>
+                    </div>
+                    <div class="chart-mini" id="avgChart"></div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <!-- Temperature History Chart -->
+                <div class="chart-card">
+                    <div class="card-header">
+                        <h2>Grafik Suhu 24 Jam Terakhir</h2>
+                        <div class="chart-controls">
+                            <button class="control-btn active" data-range="24h">24J</button>
+                            <button class="control-btn" data-range="7d">7H</button>
+                            <button class="control-btn" data-range="30d">30H</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Status & Alerts -->
+                <div class="status-card">
+                    <div class="card-header">
+                        <h2>Status & Peringatan</h2>
+                        <span class="update-badge" id="updateBadge">Live Update</span>
+                    </div>
+                    <div class="status-content">
+                        <div class="status-item" id="statusItem">
+                            <div class="status-icon idle"></div>
+                            <div class="status-info">
+                                <span class="status-label">Menunggu data...</span>
+                                <span class="status-time">Siap menerima sensor</span>
+                            </div>
+                        </div>
+                        <div class="status-item" id="humidityItem" style="display:none;">
+                            <div class="status-icon online" style="background: #4facfe;"></div>
+                            <div class="status-info">
+                                <span class="status-label" id="humidityLabel">Kelembapan: -- %</span>
+                                <span class="status-time">Humidity sensor</span>
+                            </div>
+                        </div>
+                        <div id="alertsContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Data Table -->
+            <div class="table-section">
+                <div class="card-header">
+                    <h2>Data Terbaru</h2>
+                    <span class="data-count" id="dataCount">0 data</span>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Waktu</th>
+                                <th>Suhu (°C)</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataTableBody">
+                            <tr class="empty-row">
+                                <td colspan="4">Menunggu data dari sensor...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 Dashboard Sensor Suhu Real-Time | <span id="connectionStatus">Menghubungkan...</span></p>
+        </footer>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    
+    <!-- App Scripts (menggunakan Firebase REST API, bukan SDK) -->
+    <script src="app.js"></script>
+</body>
+</html>
